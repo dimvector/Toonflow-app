@@ -1,6 +1,6 @@
 <template>
   <li class="nodeMenuItems" role="none">
-    <div ref="menuList" class="menuEntries" role="menu" @keydown.stop="handleKeydown" @click.stop>
+    <div ref="menuList" class="menuEntries" role="menu" @keydown.stop="handleKeydown" @mousedown="keepButtonFocus" @click.stop>
       <template v-for="item in items" :key="item.id">
         <button
           v-if="item.type"
@@ -106,6 +106,11 @@ function focusButton(button?: HTMLButtonElement) {
   // 只滚动菜单列表，避免浮层聚焦时把整个画布页面卷动。
   if (itemRect.top < listRect.top) list.scrollTop += itemRect.top - listRect.top;
   else if (itemRect.bottom > listRect.bottom) list.scrollTop += itemRect.bottom - listRect.bottom;
+}
+
+// WebKit 点击按钮不聚焦按钮，焦点会落到下拉菜单容器并触发聚焦首项、滚回顶部，导致 mouseup 落在别的项上丢失点击。
+function keepButtonFocus(event: MouseEvent) {
+  if ((event.target as Element).closest("button")) event.preventDefault();
 }
 
 function focusFirst(keyboard = false) {
