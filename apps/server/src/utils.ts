@@ -10,6 +10,7 @@ import * as mediaProvider from "@/utils/media/provider";
 import * as builtinProvider from "@/utils/media/builtin";
 import * as mediaBilling from "@/utils/media/billing";
 import * as mediaPreview from "@/utils/media/preview";
+import * as mediaShared from "@/utils/media/shared";
 import * as ffmpeg from "@/utils/ffmpeg";
 import * as pluginInstall from "@/utils/plugins/install";
 import * as pluginDevelopment from "@/utils/plugins/development";
@@ -53,6 +54,7 @@ export default {
   builtinProvider,
   mediaBilling,
   mediaPreview,
+  mediaShared,
   ffmpeg,
   pluginInstall,
   pluginDevelopment,

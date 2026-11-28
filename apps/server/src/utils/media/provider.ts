@@ -14,6 +14,7 @@ import { isEnabled } from "@/utils/multiTenant/mode";
 import { accountProviderSchema, getAccountProvider, getAccountToken, providerSchema } from "@/utils/ai/provider";
 import type { ProviderSources } from "@/utils/channel/types";
 import { convertAudio } from "@/utils/media/audioProcessor";
+import { shareMedia } from "@/utils/media/shared";
 import { createWorkspaceFfmpeg } from "@/utils/ffmpeg";
 import { lockWorkspaceFiles, writeWorkspaceFile } from "@/utils/workspace/files";
 
@@ -170,6 +171,9 @@ function createMediaTools(fetcher: typeof fetch = fetch): ProviderTools["media"]
       else if (format === "webp") image.webp({ quality });
       else image.png();
       return { type: "binary", data: new Uint8Array(await image.buffer()), mimeType: `image/${format === "jpeg" ? "jpeg" : format}`, name: input.name };
+    },
+    async shareUrl(input) {
+      return shareMedia(input);
     },
   };
 }

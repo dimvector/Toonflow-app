@@ -149,6 +149,8 @@ export async function multiTenantAccess(req: Request, res: Response, next: NextF
   if (!isEnabled()) return next();
   const path = accessPath(req);
   if (path === null) return next();
+  // 供应商平台凭宿主签发的临时令牌下载参考素材，只放行只读方法。
+  if (path === "/api/ai/media/shared" && ["GET", "HEAD"].includes(req.method)) return next();
   const publicWeb = res.locals.multiTenantWeb === true;
   const managementRoute = controlRoutes.has(path)
     || ["/api/multitenant/users", "/api/multitenant/sourcemapping", "/api/multitenant/models", "/api/multitenant/providers", "/api/multitenant/billing"].some(prefix => path === prefix || path.startsWith(`${prefix}/`));

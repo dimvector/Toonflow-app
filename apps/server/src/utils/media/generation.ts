@@ -10,6 +10,7 @@ import { getMediaProvider, listMediaProviders, loadMediaProviderSource } from "@
 import { lockWorkspaceFiles, resolveWorkspacePath, writeWorkspaceFile } from "@/utils/workspace/files";
 import { beginGeneration, getProviderPrice } from "@/utils/media/billing";
 import { detectMimeType, readPriceReference } from "@/utils/media/priceReference";
+import { markSharable } from "@/utils/media/shared";
 import { modelGateway } from "@/utils/multiTenant/gateway";
 
 const maxMediaSize = 100 * 1024 * 1024;
@@ -90,7 +91,9 @@ export async function readReference(cwd: string, reference: MediaReference, medi
   if (!bytes.length || bytes.length > maxMediaSize) invalid("参考媒体为空或超过 100 MB");
   const mimeType = detectMimeType(bytes, reference.mimeType);
   if (!mimeType.startsWith(`${mediaType}/`)) invalid(t`参考媒体类型须为 ${mediaType}`);
-  return { type: "base64", data: bytes.toString("base64"), mimeType, name: reference.path };
+  const input = { type: "base64" as const, data: bytes.toString("base64"), mimeType, name: reference.path };
+  markSharable(input, { path, mimeType, size: info.size, mtimeMs: info.mtimeMs });
+  return input;
 }
 
 async function downloadAsset(url: string, signal?: AbortSignal) {

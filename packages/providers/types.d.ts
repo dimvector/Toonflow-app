@@ -96,6 +96,12 @@ interface ProviderTools {
   media: {
     inspectImage(input: MediaInput): Promise<MediaImageInfo>;
     resizeImage(input: MediaInput, options: MediaImageResizeOptions): Promise<MediaInput>;
+    /**
+     * 为宿主传入的工作区参考素材签发 1 小时有效的公网下载地址，供只接受 HTTP(S) 地址的平台下载。
+     * 仅接受本次请求中宿主读取的原始素材对象；宿主未配置 TOONFLOW_PUBLIC_URL 时抛错。旧宿主缺省此能力，使用可选链调用。
+     * @example const url = await this.tool.media.shareUrl?.(request.videos[0]);
+     */
+    shareUrl?(input: MediaInput): Promise<string>;
   };
   /**
    * 音频裁剪转码；仅接受 WAV 格式的内存字节并返回处理后的内存字节，不支持文件路径、URL 或其他压缩格式输入。
