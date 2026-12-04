@@ -84,7 +84,20 @@
       <slot name="bottom" />
     </div>
     <div v-show="!documentTarget" class="titleBar" :class="{ touchDetail: interactive && titleDetail && !node.selected }">
+      <div v-if="interactive && !processingTask?.cancel" class="nodeActions nodrag nopan" @pointerdown.stop @mousedown.stop @dblclick.stop>
+        <el-button
+          :icon="IconRefresh"
+          :loading="loading || reloading"
+          :disabled="loading || !reloadRemoteNode"
+          text
+          title="刷新节点"
+          aria-label="刷新节点"
+          @click.stop="reloadNode" />
+        <el-button :icon="IconTrash" text title="移除节点" aria-label="移除节点" @click.stop="deleteNode" :loading="deleting" />
+        <el-button class="moreAction" :icon="IconDots" text title="更多操作" aria-label="更多操作" aria-haspopup="menu" @click.stop="openMenu" />
+      </div>
       <component :is="icon ?? IconBox" class="titleIcon" :size="16" aria-hidden="true" />
+      <span v-if="titleDetail && !processingTask?.cancel" class="titleDetail" dir="ltr">{{ titleDetail }}</span>
       <input
         v-if="editingLabel && interactive"
         ref="labelInput"
@@ -107,22 +120,9 @@
         @keydown.enter.stop.prevent="editLabel">
         {{ label }}
       </span>
-      <span v-if="titleDetail && !processingTask?.cancel" class="titleDetail" dir="ltr">{{ titleDetail }}</span>
       <div v-if="processingTask?.cancel" class="nodeActions processingActions nodrag nopan" @pointerdown.stop @mousedown.stop @dblclick.stop>
         <el-button text :icon="IconPlayerStop" :loading="processingTask.cancelling" :disabled="processingTask.cancelling"
           :title="processingTask.cancelling ? '正在取消…' : '取消处理'" :aria-label="processingTask.cancelling ? '正在取消…' : '取消处理'" @click.stop="processingTask.cancel()" />
-      </div>
-      <div v-else-if="interactive" class="nodeActions nodrag nopan" @pointerdown.stop @mousedown.stop @dblclick.stop>
-        <el-button
-          :icon="IconRefresh"
-          :loading="loading || reloading"
-          :disabled="loading || !reloadRemoteNode"
-          text
-          title="刷新节点"
-          aria-label="刷新节点"
-          @click.stop="reloadNode" />
-        <el-button :icon="IconTrash" text title="移除节点" aria-label="移除节点" @click.stop="deleteNode" :loading="deleting" />
-        <el-button class="moreAction" :icon="IconDots" text title="更多操作" aria-label="更多操作" aria-haspopup="menu" @click.stop="openMenu" />
       </div>
     </div>
     <div
@@ -792,8 +792,7 @@ watch(
 
   &:hover .titleBar,
   .titleBar:has(:focus-visible) {
-    .nodeActions { visibility: visible; }
-    .titleDetail:has(+ .nodeActions) { visibility: hidden; }
+    .nodeActions { display: flex; }
   }
 
   &:hover,
@@ -826,19 +825,22 @@ watch(
     }
   }
 
+  /* 按钮悬停时才插入，最小高度按按钮高度固定，避免卡片随悬停上下跳动。 */
   .titleBar {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    display: flex;
     align-items: center;
     gap: 6px;
+    min-height: 24px;
     padding: 0 4px 8px;
     font-size: 14px;
     line-height: 20px;
 
+    .titleIcon { flex-shrink: 0; }
+
+    /* ACT: 名称占剩余宽度但不截断，超长文字溢出到节点外，不影响节点宽度。 */
     .labelText {
+      flex: 1;
       min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
       white-space: nowrap;
       cursor: grab;
       user-select: none;
@@ -862,18 +864,11 @@ watch(
       line-height: inherit;
     }
 
-    .titleDetail,
     .nodeActions {
-      grid-area: 1 / 3;
-      justify-self: end;
-    }
-
-    .nodeActions {
-      visibility: hidden;
-      display: flex;
+      display: none;
       gap: 2px;
 
-      &.processingActions { visibility: visible; }
+      &.processingActions { display: flex; }
 
       .el-button {
         width: 24px;
@@ -1063,18 +1058,16 @@ watch(
     }
 
     .titleBar {
+      min-height: 32px;
+
       .nodeActions {
-        visibility: visible;
+        display: flex;
 
         .el-button { width: 32px; height: 32px; }
         .moreAction { display: inline-flex; }
       }
 
-      .titleDetail:has(+ .nodeActions) { visibility: hidden; }
-      &.touchDetail:not(:has(:focus-visible)) {
-        .titleDetail { visibility: visible; }
-        .nodeActions { visibility: hidden; }
-      }
+      &.touchDetail:not(:has(:focus-visible)) .nodeActions { display: none; }
     }
   }
 }
